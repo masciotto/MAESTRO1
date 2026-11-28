@@ -90,6 +90,11 @@ const SETTINGS: Array<{ key: string; value: unknown; description: string }> = [
   { key: "reward_min_account_age_days", value: 1, description: "Età minima account per generare ricompense" },
   { key: "game_daily_coin_limit", value: 50, description: "Coin massimi al giorno dal gioco" },
   { key: "treasure_reroll_on_claim", value: true, description: "Nuovo tesoro dopo ogni riscossione" },
+  { key: "session_days", value: 30, description: "Durata della sessione di accesso (giorni)" },
+  { key: "email_verify_hours", value: 24, description: "Durata del token di verifica email (ore)" },
+  { key: "password_min_length", value: 8, description: "Lunghezza minima della password" },
+  { key: "auth_max_attempts", value: 10, description: "Tentativi di accesso ammessi per finestra" },
+  { key: "auth_window_minutes", value: 15, description: "Finestra dei tentativi di accesso (minuti)" },
 ];
 
 type City = { name: string; lat: number; lng: number };

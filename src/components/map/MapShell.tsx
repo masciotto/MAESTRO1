@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import Supercluster from "supercluster";
 import * as maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
@@ -26,6 +27,14 @@ type ClusterProperties = Post & {
 const THEME_STORAGE_KEY = "maestro:theme";
 const NOMINATIM = "https://nominatim.openstreetmap.org/search";
 
+type AuthUser = {
+  id: number;
+  email: string;
+  nickname: string | null;
+  anonymous_default: boolean;
+  email_verified: boolean;
+};
+
 export default function MapShell() {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -45,6 +54,7 @@ export default function MapShell() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [authUser, setAuthUser] = useState<AuthUser | null>(null);
 
   const index = useMemo(() => {
     const clusterIndex = new Supercluster({ radius: 55, maxZoom: 17 });
@@ -112,16 +122,21 @@ export default function MapShell() {
       try {
         const stored = localStorage.getItem(THEME_STORAGE_KEY) as Theme | null;
         if (stored === "light" || stored === "dark") setTheme(stored);
-        const [configRes, categoriesRes] = await Promise.all([
+        const [configRes, categoriesRes, meRes] = await Promise.all([
           fetch("/api/v1/config"),
           fetch("/api/v1/categories"),
+          fetch("/api/v1/auth/me"),
         ]);
         if (!configRes.ok || !categoriesRes.ok) throw new Error("API non raggiungibili");
         const configData: MapConfig = await configRes.json();
         const categoriesData: { categories: Category[] } = await categoriesRes.json();
+        const meData: { user: AuthUser | null } = meRes.ok
+          ? await meRes.json()
+          : { user: null };
         if (cancelled) return;
         setConfig(configData);
         setCategories(categoriesData.categories ?? []);
+        setAuthUser(meData.user ?? null);
       } catch (err) {
         if (!cancelled) {
           setError(err instanceof Error ? err.message : "errore di inizializzazione");
@@ -349,6 +364,13 @@ export default function MapShell() {
         </div>
 
         <div className="flex items-center gap-2">
+          <Link
+            href={authUser ? "/account" : "/login"}
+            className="rounded-full border border-zinc-300 px-3 py-1.5 text-xs font-semibold text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            title={authUser ? "Il tuo account" : "Accedi o registrati"}
+          >
+            {authUser ? (authUser.nickname ?? "Account") : "Accedi"}
+          </Link>
           <span
             className="hidden rounded-full border border-zinc-300 px-3 py-1.5 text-xs font-semibold text-zinc-600 sm:inline-flex dark:border-zinc-700 dark:text-zinc-300"
             title="Saldo disponibile con l'account (Fase 5)"
