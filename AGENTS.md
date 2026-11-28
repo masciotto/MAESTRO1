@@ -15,7 +15,7 @@ Non assumere che questi file siano aggiornati: verifica con `git status`, `git l
 
 ## Stato attuale del repository
 
-Data di riferimento: 27 novembre 2026.
+Data di riferimento: 28 novembre 2026.
 
 - Percorso: `/home/ciccino/Progetti/MAESTRO`
 - Stack: Next.js 16 (App Router) + TypeScript + Tailwind 4 + MapLibre GL + PostgreSQL/PostGIS.
@@ -24,8 +24,9 @@ Data di riferimento: 27 novembre 2026.
 - Migrazioni: `migrations/*.sql` applicate da `npm run db:migrate` (runner `scripts/migrations.ts`).
 - Seed: `npm run db:seed` (categorie, parametri, contenuti di prova).
 - Comandi: `npm run dev | build | lint | typecheck | db:migrate | db:seed | db:reset | db:status | verify:map`.
-- Fasi: 0 e 1 completate; la mappa è verificata con `npm run verify:map` su un server attivo su `:3001`.
-- Non esistono ancora: auth, wallet operativo, voti, gioco, attività commerciali, tesori, admin, i18n, test automatici, CI.
+- Fasi: 0, 1 e 2 completate (la Fase 2 è verificata e2e ma **non committata**: 3 file modificati + 10 path non tracciati); la mappa è verificata con `npm run verify:map` su un server attivo su `:3001`.
+- Deploy Render: Node pinato da `.nvmrc` (22) + `engines`; `render.yaml` (Blueprint) con `healthCheckPath: /`, build `npm ci && npm run build`, start `npm start`. Env var prod obbligatorie: `DATABASE_URL`, `SESSION_SECRET`, `APP_URL=https://…` (senza `https://` il cookie di sessione non riceve `Secure`). `/api/health` torna 500 senza DB: non usarlo come health check. Migrazioni/seed vanno lanciati a mano (Render Shell) finché non c'è `preDeployCommand`.
+- Non esistono ancora: wallet operativo, voti, gioco, attività commerciali, tesori, admin, i18n, test automatici, CI.
 
 ## Comandi
 

@@ -11,7 +11,7 @@ Ultimo aggiornamento: 27 novembre 2026.
 |---|---|---|
 | 0 | Fondamenta: repo, stack, DB, documenti | **completata** |
 | 1 | Mappa mondiale con bandiere | **completata** |
-| 2 | Autenticazione e account | da fare |
+| 2 | Autenticazione e account | **completata** (codice non committato) |
 | 3 | Pubblicazione e wallet | da fare |
 | 4 | Semaforo e ciclo di vita | da fare |
 | 5 | Economia completa (Stripe test, ricompense) | da fare |
@@ -53,10 +53,23 @@ Correzioni fatte in questa sessione:
 
 ## Fase 2 — Autenticazione e account
 
-- [ ] Registrazione email+password con token di verifica (in dev: token nei log)
-- [ ] Login/logout, sessione cookie httpOnly
-- [ ] Nickname anonimo, pubblicazione anonima
-- [ ] Area `/account`: pubblicazioni, voti ricevuti, saldo, ledger
+- [x] Registrazione email+password con token di verifica (in dev: token nei log)
+- [x] Login/logout, sessione cookie httpOnly
+- [x] Nickname anonimo, pubblicazione anonima
+- [x] Area `/account`: pubblicazioni, voti ricevuti, saldo, ledger
+
+**Verifica (28/11/2026):** flusso e2e verificato su `:3001` (build di produzione): register → 201 con `verify_token`; login prima della verifica → 403 `needs_verification`; verify → sessione; `/api/v1/auth/me` → utente; `/account` autenticato → 200 con "Il tuo account"; `/account` senza sessione → redirect a `/login?next=/account` (verificato in Chrome headless); PATCH nickname → ok; logout → `/me` torna `null`; re-login → ok. Cookie `maestro_session` httpOnly; flag `Secure` solo se `APP_URL` parte con `https://` (da impostare su Render).
+**Nota:** modifiche Fase 2 ancora non committate (`git status`): 3 file modificati + 10 path non tracciati.
+
+## Deploy — Render (28/11/2026)
+
+Diagnosi del deploy fallito (il log Render non era disponibile; causa più probabili mitigata):
+
+- Node non pinato: creato `.nvmrc` (22) + `engines` (`>=22 <25`); Render legge `.nvmrc` con priorità rispetto al default del servizio (dipende dalla data di creazione, fino a Node 14 per servizi antichi).
+- Health check: creato `render.yaml` con `healthCheckPath: /` (pagina statica). `/api/health` torna 500 se il DB non risponde ed è inadatto come health check.
+- Env var di produzione documentate in `.env.example`, `render.yaml` e README: `DATABASE_URL` (URL interno; esterno con `?sslmode=require`), `SESSION_SECRET`, `APP_URL=https://…` (senza `https://` il cookie non riceve `Secure` e l'accesso non funziona).
+- Build senza `.env.local` verificato su clone pulito (codice committato e lavoro Fase 2): entrambi verdi. Lockfile sync (`npm ci` ok), devDeps installate anche con `NODE_ENV=production` (npm 10).
+- Rischio residuo: build locale con picco ~412 MB; Render free tier 512 MB → se il log mostra OOM/exit 137, passare a standard o ridurre i worker.
 
 ## Fase 3 — Pubblicazione e wallet
 

@@ -46,6 +46,14 @@ Database da ricreare (distruttivo):
 npm run db:reset -- --yes
 ```
 
+## Deploy su Render
+
+- Node è pinato da `.nvmrc` (22) e `engines` in `package.json`; `render.yaml` definisce build, start, health check e env var (Blueprint: il servizio va creato da repo → New → Blueprint, altrimenti i valori si impostano a mano nel dashboard).
+- Env var obbligatorie in produzione: `DATABASE_URL` (URL interno del Postgres, stessa regione; l'URL esterno va con `?sslmode=require`), `SESSION_SECRET` (≥32 caratteri), `APP_URL` (`https://…onrender.com`: senza `https://` il cookie di sessione non riceve il flag `Secure` e l'accesso non funziona).
+- Health check su `/`: il deploy non dipende dal database. `/api/health` torna 500 se il DB non risponde ed è quindi inadatto come health check.
+- Migrazioni e seed non partono da solo: `npm run db:migrate` e `npm run db:seed` dal Render Shell (o via `preDeployCommand` in `render.yaml`).
+- In caso di build fallita, le prime righe del log mostrano `==> Using Node version X (default)`: la parola `(default)` significa che il pin `.nvmrc` non è stato letto.
+
 ## Struttura
 
 ```

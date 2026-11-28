@@ -1,0 +1,35 @@
+# Blueprint Render — rende il deploy deterministico.
+# Vale solo se il servizio è creato come Blueprint (repo → New → Blueprint);
+# un servizio "Web Service" già esistente lo ignora: in quel caso copia a mano
+# i valori sotto nelle impostazioni del servizio nel dashboard Render.
+
+services:
+  - type: web
+    name: maestro
+    runtime: node
+    plan: free
+    # Node pinato da .nvmrc (22), come in sviluppo locale.
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    # Health check su / (pagina statica): il deploy non dipende dal database.
+    # NON usare /api/health: restituisce 500 se il DB non è raggiungibile
+    # e Render segnala "deploy failed" anche se l'app è corretta.
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        # URL interno del Postgres Render (stessa regione del servizio).
+        # L'URL interno non richiede sslmode; per connessioni esterne serve ?sslmode=require.
+        sync: false
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: APP_URL
+        # Deve partire con https:// per abilitare il flag Secure sui cookie di sessione.
+        # Esempio: https://maestro-xyz.onrender.com
+        sync: false
+      - key: MAP_TILE_LIGHT
+        value: "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+      - key: MAP_TILE_DARK
+        value: "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}"
+      - key: SMTP_URL
+        # Opzionale: vuoto = token di verifica stampato nei log del server.
+        sync: false
